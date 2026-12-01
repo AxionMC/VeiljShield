@@ -1,0 +1,11 @@
+rootProject.name = 'VeilJShield'
+
+include 'veiljshield-obfuscator'
+include 'veiljshield-annotations'
+include 'veiljshield-loader'
+include 'veiljshield-watermark-trace'
+include 'veiljshield-verification'
+include 'veiljshield-inline'
+include 'veiljshield-internals'
+include 'veiljshield-bench'
+include 'veiljshield-jphantom'

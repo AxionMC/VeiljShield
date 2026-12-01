@@ -1,0 +1,133 @@
+plugins {
+    id 'java'
+    id 'eclipse'
+    id 'idea'
+}
+
+sourceCompatibility = targetCompatibility = JavaVersion.VERSION_17
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation project(':veiljshield-annotations')
+    implementation project(':veiljshield-inline')
+    implementation project(':veiljshield-jphantom')
+    implementation 'info.picocli:picocli:4.6.3'
+    implementation 'org.ow2.asm:asm:9.11.1'
+    implementation 'org.ow2.asm:asm-tree:9.11.1'
+    implementation 'org.ow2.asm:asm-analysis:9.11.1'
+    implementation 'org.ow2.asm:asm-commons:9.11.1'
+    implementation 'org.ow2.asm:asm-util:9.11.1'
+    implementation 'org.slf4j:slf4j-api:1.7.36'
+    implementation 'org.apache.logging.log4j:log4j-core:2.22.1'
+    implementation 'org.apache.logging.log4j:log4j-slf4j-impl:2.22.1'
+    implementation 'org.apache.logging.log4j:log4j-api:2.22.1'
+    implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'org.yaml:snakeyaml:2.2'
+    implementation 'com.google.guava:guava:33.1.0-jre'
+    implementation 'org.tukaani:xz:1.9'
+    implementation('org.simpleframework:simple-xml:2.7.1') {
+        exclude group: 'stax', module: 'stax-api'
+        exclude group: 'stax', module: 'stax'
+        exclude group: 'xpp3', module: 'xpp3'
+    }
+    implementation files('lib/ant-1.10.11.jar', 'lib/stubs-wtk.jar')
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.9.1'
+}
+
+def mergedServices = layout.buildDirectory.dir('generated/merged-services')
+tasks.register('mergeRuntimeServices') {
+    inputs.files(configurations.runtimeClasspath)
+    outputs.dir(mergedServices)
+    doLast {
+        def services = [:].withDefault { new LinkedHashSet<String>() }
+        configurations.runtimeClasspath.files.each { dependency ->
+            if (dependency.isDirectory()) {
+                def directory = new File(dependency, 'META-INF/services')
+                if (directory.isDirectory()) directory.eachFile { service ->
+                    if (service.isFile()) service.readLines('UTF-8').each { line ->
+                        def provider = line.split('#', 2)[0].trim()
+                        if (provider) services[service.name].add(provider)
+                    }
+                }
+            } else {
+                new java.util.zip.ZipFile(dependency).withCloseable { archive ->
+                    archive.entries().each { entry ->
+                        if (!entry.directory && entry.name.startsWith('META-INF/services/')) {
+                            def name = entry.name.substring('META-INF/services/'.length())
+                            archive.getInputStream(entry).withCloseable { stream ->
+                                stream.getText('UTF-8').readLines().each { line ->
+                                    def provider = line.split('#', 2)[0].trim()
+                                    if (provider) services[name].add(provider)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        def destination = mergedServices.get().asFile
+        if (destination.exists()) destination.eachFileRecurse { file -> if (file.isFile()) file.delete() }
+        services.each { name, providers ->
+            def file = new File(destination, 'META-INF/services/' + name)
+            file.parentFile.mkdirs()
+            file.setText(providers.join('\n') + '\n', 'UTF-8')
+        }
+    }
+}
+
+processResources {
+    dependsOn ':veiljshield-loader:copyToObfuscator', ':veiljshield-verification:copyToObfuscator'
+    from({ project(':veiljshield-loader').layout.buildDirectory.dir('generated/obfuscator-binaries') }) { into 'binaries' }
+    from({ project(':veiljshield-verification').layout.buildDirectory.dir('generated/obfuscator-binaries') }) { into 'binaries' }
+}
+
+jar {
+    dependsOn tasks.named('mergeRuntimeServices')
+    archiveFileName.set('VeilJShield.jar')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest.attributes(
+            'Implementation-Title': 'VeilJ Shield',
+            'Implementation-Vendor': 'YanYin',
+            'Implementation-Description': 'JDK 17 Java Obfuscation & Virtualization Protection',
+            'Main-Class': 'tech.yanyin.obfuscator.cli.Main',
+            'VeilJShield-Engines': 'veilj,zkm,jnic',
+            'VeilJShield-Java-Version': '17',
+            'Multi-Release': 'true')
+    from({ configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }) {
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.EC'
+        exclude 'META-INF/INDEX.LIST', 'META-INF/MANIFEST.MF', 'module-info.class'
+        exclude 'META-INF/versions/**/module-info.class', 'META-INF/services/**'
+    }
+    from(mergedServices)
+}
+
+// Preserve the supplied vendor entry metadata while packaging the engines in the main JAR.
+jar.doLast {
+    def times = [:]
+    file('vendor/zkm-entry-times.tsv').eachLine('UTF-8') { line ->
+        if (line && !line.startsWith('#')) {
+            def parts = line.split('\t')
+            if (parts.length >= 2) times[parts[0]] = java.time.LocalDateTime.parse(parts[1])
+        }
+    }
+    def archive = archiveFile.get().asFile
+    def temporary = new File(archive.path + '.metadata.tmp')
+    new java.util.zip.ZipFile(archive).withCloseable { input ->
+        new java.util.zip.ZipOutputStream(new FileOutputStream(temporary)).withCloseable { output ->
+            input.entries().each { entry ->
+                def copy = new java.util.zip.ZipEntry(entry.name)
+                def timestamp = times[entry.name] ?: entry.timeLocal
+                if (timestamp != null) copy.setTimeLocal(timestamp)
+                if (entry.comment != null) copy.comment = entry.comment
+                output.putNextEntry(copy)
+                if (!entry.directory) input.getInputStream(entry).withCloseable { output << it }
+                output.closeEntry()
+            }
+        }
+    }
+    java.nio.file.Files.move(temporary.toPath(), archive.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+}
+
+test { useJUnitPlatform() }

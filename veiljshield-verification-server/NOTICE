@@ -1,0 +1,12 @@
+VeilJ Shield Verification Service · 玄枢盾网络验证服务
+Copyright (C) 2026 砚隐（YanYin）
+
+Original service code in this directory is licensed under GNU AGPL version 3 only
+(SPDX-License-Identifier: AGPL-3.0-only). The complete license is in LICENSE.
+Commercial use is permitted subject to the license. Covered distribution and
+modified versions offered over a network carry Corresponding Source obligations.
+No additional noncommercial restriction is imposed by this notice.
+
+Third-party dependencies, runtime images and original upstream components retain
+their respective copyrights and licenses. This notice does not relicense them.
+Logo assets are the project's existing VeilJ Shield branding.

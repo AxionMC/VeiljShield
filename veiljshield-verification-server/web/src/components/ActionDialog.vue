@@ -1,0 +1,20 @@
+<script setup>
+import Icon from './Icon.vue';
+defineProps({modal:Object,form:Object,error:String,sending:Boolean,roles:Array,users:Array});defineEmits(['close','submit','confirm']);
+</script>
+<template><div v-if="modal" class="modal-backdrop" @click.self="!sending&&$emit('close')" @keydown.esc="!sending&&$emit('close')"><section class="modal" role="dialog" aria-modal="true" :aria-label="modal.title"><div class="modal-header"><div><span class="eyebrow">VEILJ SHIELD</span><h2>{{modal.title}}</h2></div><button class="icon-button" aria-label="关闭对话框" :disabled="sending" @click="$emit('close')"><Icon name="close"/></button></div>
+<div v-if="modal.kind==='confirm'" class="modal-body"><p class="confirm-copy">此操作会立即影响对应记录，请确认后继续。</p><div class="modal-actions"><button class="button secondary" @click="$emit('close')">取消</button><button class="button primary" @click="$emit('confirm')">确认操作</button></div></div>
+<form v-else class="modal-body" @submit.prevent="$emit('submit')">
+<label v-if="['apps','role','editApp'].includes(modal.kind)">{{modal.kind==='role'?'用户组名称':'软件名称'}}<input v-model="form.name" required maxlength="80" autofocus placeholder="输入名称"/></label>
+<label v-if="['apps','editApp'].includes(modal.kind)">版本号<input v-model="form.version" required maxlength="40" placeholder="1.0.0"/></label>
+<template v-if="modal.kind==='editApp'"><label>运行状态<select v-model="form.status"><option value="active">运行中</option><option value="maintenance">维护中</option><option value="stopped">停止服务</option></select></label><label>最低客户端版本<input v-model="form.min_version" maxlength="40" placeholder="不填写则不限制"/></label><label class="checkbox-row"><input v-model="form.check_hwid" type="checkbox"/>开启首次登录设备绑定</label></template>
+<template v-if="modal.kind==='users'"><label>用户名<input v-model="form.username" required minlength="3" maxlength="40" autocomplete="off"/></label><label>初始密码<input v-model="form.password" required type="password" minlength="10" maxlength="128" autocomplete="new-password"/></label></template>
+<label v-if="modal.kind==='grants'">用户<select v-model="form.user_id" required><option disabled value="">先添加一个用户</option><option v-for="user in users" :key="user.id" :value="user.id">{{user.username}} · #{{user.id}}</option></select><small>此列表展示最近 200 个账号；更多账号可通过管理 API 指定用户 ID。</small></label>
+<label v-if="['grants','cards'].includes(modal.kind)">软件与用户组<select v-model="form.role_id" required><option disabled value="">先创建软件和用户组</option><option v-for="role in roles" :key="role.id" :value="role.id">{{role.app_name}} / {{role.name}}</option></select></label>
+<div v-if="modal.kind==='cards'" class="form-columns"><label>生成数量<input v-model="form.count" type="number" min="1" max="100" required/></label><label>每张授权天数<input v-model="form.days" type="number" min="1" max="36500" required/></label></div>
+<label v-if="['grants','cards'].includes(modal.kind)">{{modal.kind==='cards'?'兑换截止日期':'授权到期日期'}}<input v-model="form.expires_at" type="date" required/><small>以所选日期 UTC 23:59:59 为准。</small></label>
+<label v-if="modal.kind==='constants'">云常量列表<textarea v-model="form.constants" rows="8" placeholder="每行一个常量，顺序对应客户端索引"></textarea><small>保留顺序；空白内容表示清空列表。</small></label>
+<template v-if="modal.kind==='password'"><label>当前密码<input v-model="form.currentPassword" type="password" required minlength="10" maxlength="128" autocomplete="current-password"/></label><label>新密码<input v-model="form.newPassword" type="password" required minlength="10" maxlength="128" autocomplete="new-password"/></label><p class="muted-text">修改成功后，网页和客户端会话都会失效。</p></template>
+<label v-if="modal.kind==='redeem'">激活卡密<textarea v-model="form.code" required rows="3" maxlength="100" placeholder="VJ-XXXXXX-…"></textarea></label>
+<div v-if="error" class="error-message" role="alert">{{error}}</div><div class="modal-actions"><button type="button" class="button secondary" :disabled="sending" @click="$emit('close')">取消</button><button class="button primary" :disabled="sending">{{sending?'正在保存…':'确认保存'}}<Icon name="arrow" :size="16"/></button></div>
+</form></section></div></template>

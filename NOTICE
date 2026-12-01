@@ -1,0 +1,12 @@
+VeilJ Shield · 玄枢盾
+Copyright (C) 2026 砚隐（YanYin）
+
+YanYin's original contributions and the verification service are made available
+under GNU Affero General Public License version 3 only (AGPL-3.0-only).
+See LICENSE and veiljshield-verification-server/NOTICE.
+
+This grant applies only to rights held by the contributor. Imported upstream
+code, bundled libraries and other third-party components retain their original
+copyrights and license terms; this notice does not relicense those components.
+See THIRD_PARTY.md, veiljshield-obfuscator/vendor/, bundled notices and source
+headers before redistribution.

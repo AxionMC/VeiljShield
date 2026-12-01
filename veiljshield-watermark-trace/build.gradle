@@ -1,0 +1,52 @@
+plugins {
+    id 'java'
+    id 'eclipse'
+    id 'idea'
+}
+
+sourceCompatibility = targetCompatibility = JavaVersion.VERSION_17
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation project(':veiljshield-inline')
+    implementation 'org.ow2.asm:asm:9.11.1'
+    implementation 'org.ow2.asm:asm-tree:9.11.1'
+    implementation 'org.ow2.asm:asm-commons:9.11.1'
+
+    testImplementation platform('org.junit:junit-bom:5.9.1')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+}
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }) {
+        exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'META-INF/MANIFEST.MF'
+        exclude 'module-info.class', 'META-INF/versions/**/module-info.class'
+    }
+    archiveFileName.set('VeilJShield-WatermarkTrace.jar')
+    manifest.attributes([
+            'Implementation-Title': 'VeilJ Shield Watermark Trace',
+            'Implementation-Vendor': 'YanYin',
+            'Main-Class': 'tech.yanyin.obfuscator.trace.Main',
+    ])
+}
+
+task copyDenpendecies(type: Copy) {
+    from configurations.runtimeClasspath
+    into 'libs'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+String buildClassPath() {
+    StringBuilder path = new StringBuilder()
+    configurations.runtimeClasspath.each {
+        path.append("libs//").append(it.name).append(" ");
+    }
+    return path.toString()
+}

@@ -1,0 +1,24 @@
+# All paths are relative to this file. Java engines are embedded in VeilJShield.jar.
+input: ../test/input/application.jar
+output: ../test/output/application-protected.jar
+watermark:
+  enabled: true
+  owner: YanYin
+  text: Protected by VeilJ Shield
+  copies: 3
+pipeline:
+  reports_directory: ../test/output/reports
+  overwrite: false
+  keep_intermediates: false
+  stages:
+    - engine: veilj
+      config: veilj-bytecode.yaml
+    - engine: zkm
+      script: zkm.zkm
+      verbose: false
+      libraries: []
+    - engine: jnic
+      config: jnic.xml
+      debug: false
+      native_compile_timeout_seconds: 1800
+      # zig: C:/tools/zig/zig.exe

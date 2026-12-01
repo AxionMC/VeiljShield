@@ -1,0 +1,30 @@
+<jnic>
+	<options>
+        <!-- stringObf, flowObf, antiDebug and fastCompile are connected to the active pipeline.
+             Integrity/intrinsic flags below have no verified implementation in this source. -->
+		<stringObf>true</stringObf>
+		<flowObf>true</flowObf>
+		<nativeIntegrity>false</nativeIntegrity>
+		<jarIntegrity>false</jarIntegrity>
+		<antiDebug>true</antiDebug>
+		<useIntrinsics>false</useIntrinsics>
+		<fastCompile>true</fastCompile>
+	</options>
+	<targets>
+		<target>WINDOWS_X86_64</target>
+	</targets>
+	<include>
+		<match>
+			<className>.*</className>
+			<methodName>.*</methodName>
+			<methodDesc>.*</methodDesc>
+		</match>
+	</include>
+	<exclude>
+		<match>
+			<className>.*\$.*</className>
+			<methodName>.*</methodName>
+			<methodDesc>.*</methodDesc>
+		</match>
+	</exclude>
+</jnic>

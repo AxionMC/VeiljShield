@@ -1,0 +1,12 @@
+// Rendered by VeilJ Shield. Additional ZKM language statements may be added here.
+@CLASSPATH@
+open "@INPUT@";
+obfuscate
+    changeLogFileOut="@MAPPINGS@"
+    obfuscateFlow=normal
+    encryptStringLiterals=enhanced
+    exceptionObfuscation=light
+    autoReflectionHandling=normal
+    obfuscateReferences=normal
+    randomize=true;
+saveAll "@OUTPUT_DIR@";

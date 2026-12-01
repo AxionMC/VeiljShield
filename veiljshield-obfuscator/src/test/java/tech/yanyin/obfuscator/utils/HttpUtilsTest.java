@@ -1,0 +1,107 @@
+package tech.yanyin.obfuscator.utils;
+
+import org.junit.jupiter.api.Test;
+import tech.yanyin.obfuscator.inline.Wrapper;
+
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class HttpUtilsTest {
+//    private static final String URL = "https://skidonion.tech/api/admin/";
+    private static final String URL = "http://localhost:8694/api/admin/";
+    @Test
+    void softwareInformation() {
+        Map<String, String> params = new HashMap<>();
+        params.put("software_id", "1");
+        String result = HttpUtils.post(URL + "software-information", params, header());
+        System.out.println(result);
+    }
+
+    @Test
+    void whois() {
+        Map<String, String> params = new HashMap<>();
+        params.put("software_id", "1");
+        params.put("username", "Paimonqwq");
+        String result = HttpUtils.post(URL + "whois", params, header());
+        System.out.println(result);
+    }
+
+    @Test
+    void userInformation() {
+        Map<String, String> params = new HashMap<>();
+        params.put("software_id", "1");
+        params.put("username", "Paimonqwq");
+        String result = HttpUtils.post(URL + "user-information", params, header());
+        System.out.println(result);
+    }
+
+    @Test
+    void queryOrder() {
+        Map<String, String> params = new HashMap<>();
+        params.put("software_id", "1");
+        params.put("order_id", "202403312156198059");
+        String result = HttpUtils.post(URL + "query-order", params, header());
+        System.out.println(result);
+    }
+
+    @Test
+    void setAsSuspected() {
+        Map<String, String> params = new HashMap<>();
+        params.put("software_id", "1");
+        params.put("username", "yanyin");
+        params.put("reason", "测试");
+        String result = HttpUtils.post(URL + "set-as-suspected", params, header());
+        System.out.println(result);
+    }
+
+    @Test
+    void removeSuspected() {
+        Map<String, String> params = new HashMap<>();
+        params.put("software_id", "1");
+        params.put("username", "yanyin");
+        String result = HttpUtils.post(URL + "remove-suspected", params, header());
+        System.out.println(result);
+    }
+
+    @Test
+    void generateCard() {
+        Map<String, String> params = new HashMap<>();
+        params.put("software_id", "1");
+        params.put("card_id", "2");
+        params.put("amount", "1");
+        String result = HttpUtils.post(URL + "generate-card", params, header());
+        System.out.println(result);
+    }
+
+    @Test
+    void userOnline() {
+        Map<String, String> params = new HashMap<>();
+        params.put("software_id", "1");
+        params.put("token", Wrapper.getVerifyToken());
+        String result = HttpUtils.post(URL + "user-online", params, header());
+        System.out.println(result);
+        // {"code":0,"message":"成功","entity":{"data":{"user_id":1,"username":"yanyin","software_id":1,"create_time":1712041058922}}}
+    }
+
+    @Test
+    void setUserExpiredDate() {
+        Map<String, String> params = new HashMap<>();
+        params.put("software_id", "1");
+        params.put("username", "yanyin");
+        params.put("role_id", "1");
+        params.put("expired_date", "2077-01-01 00:00:00");
+        String result = HttpUtils.post(URL + "set-user-expired-date", params, header());
+        System.out.println(result);
+    }
+
+
+    public static Map<String, String> header() {
+        Map<String, String> header = new HashMap<>();
+        header.put("veiljshield-uid", "7"); // 用户ID
+        header.put("veiljshield-api-token", "fc5c8bf3750cf741378a0c672532583c"); // 用户TOKEN
+        return header;
+    }
+}

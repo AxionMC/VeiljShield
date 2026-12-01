@@ -1,0 +1,27 @@
+plugins {
+    id 'java'
+    id 'eclipse'
+    id 'idea'
+}
+
+sourceCompatibility = targetCompatibility = JavaVersion.VERSION_17
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+
+dependencies {
+    implementation project(':veiljshield-inline')
+    implementation project(':veiljshield-annotations')
+}
+
+jar {
+    archiveFileName.set('bench.jar');
+    manifest.attributes([
+            'Main-Class': 'pack.Main'
+    ])
+}
+
+task copyToInput(type: Copy) {
+    from 'build/libs/bench.jar'
+    into '../test/input/'
+}
+
+jar.finalizedBy(copyToInput)

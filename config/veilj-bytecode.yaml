@@ -1,0 +1,10 @@
+# The pipeline injects input/output. Do not enable native_obfuscation together with JNIC.
+dictionary: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
+minimum_generated_name_length: 2
+creation_date: "2026.12.01 00:00:00"
+# Add the target application's dependency JARs here; relative paths use this file's directory.
+libraries: []
+member_shuffler: {}
+debug_information_remover: {}
+string_encryption: {}
+control_flow_obfuscation: {}

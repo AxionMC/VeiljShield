@@ -1,0 +1,106 @@
+package tech.yanyin.obfuscator.cpp;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import tech.yanyin.obfuscator.downloader.DownloadBuilder;
+import tech.yanyin.obfuscator.downloader.DownloadResult;
+import tech.yanyin.obfuscator.utils.FileUtils;
+import tech.yanyin.obfuscator.utils.HttpUtils;
+
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Enumeration;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+
+import static tech.yanyin.obfuscator.VeilJShield.*;
+
+public class CompilerUpdater {
+    public static final String DEFAULT_COMPILER = "bin/compiler/zig.exe";
+    public static final String VERSION = "bin/compiler_version";
+
+    public static void updateCompiler() {
+        INFO("-----------------------");
+        INFO(TRANSLATION("veiljshield.compiler-updater.checking"));
+        File versionFile = new File(VERSION);
+        String version = null;
+        if (versionFile.exists()) {
+            try (BufferedReader reader = new BufferedReader(new FileReader(VERSION));) {
+                version = reader.readLine();
+            } catch (IOException e) {
+                ERROR(TRANSLATION("veiljshield.compiler-updater.error"), e);
+            }
+        }
+        INFO(TRANSLATION("veiljshield.compiler-updater.request-index"));
+        JsonObject json = (JsonObject) JsonParser.parseString(HttpUtils.get("https://ziglang.org/download/index.json", null));
+
+        JsonObject latest = json.get("master").getAsJsonObject();
+        if (version != null) INFO(TRANSLATION("veiljshield.compiler-updater.current-version") , version);
+        String latestVersion = latest.get("version").getAsString();
+        INFO(TRANSLATION("veiljshield.compiler-updater.latest-version"), latestVersion);
+        if (latestVersion.equals(version)) {
+            INFO(TRANSLATION("veiljshield.compiler-updater.up-to-date"));
+        } else {
+            JsonObject windows = latest.get("x86_64-windows").getAsJsonObject();
+            FileUtils.clearDirectory(Paths.get("bin/compiler"));
+            try {
+                File temp = Files.createTempFile("zig", ".zip").toFile();
+
+                DownloadBuilder builder = new DownloadBuilder()
+                        .setUrl(windows.get("tarball").getAsString())
+                        .setOutput(temp)
+                        .setCallback(progress -> {
+                            INFO(String.format(TRANSLATION("veiljshield.compiler-updater.progress"), progress * 100.0f));
+                        })
+                        .setOnFailure(() -> {
+                            ERROR(TRANSLATION("veiljshield.compiler-updater.error2"));
+                        })
+                        .setOnSuccess(() -> {
+                            INFO(TRANSLATION("veiljshield.compiler-updater.download-complete"));
+                            decompressZig(temp.toPath(), Paths.get("bin/compiler"));
+                        });
+                Future<DownloadResult> future = builder.start();
+                future.get();
+                temp.delete();
+                try (FileWriter writer = new FileWriter(versionFile)) {
+                    writer.write(latestVersion);
+                } catch (IOException e) {
+                    ERROR(TRANSLATION("veiljshield.compiler-updater.error3"), e);
+                }
+            } catch (IOException | ExecutionException | InterruptedException e) {
+                ERROR(TRANSLATION("veiljshield.compiler-updater.error4"), e);
+            }
+        }
+        INFO("-----------------------");
+    }
+
+    private static void decompressZig(Path input, Path dir) {
+        INFO(TRANSLATION("veiljshield.compiler-updater.decompress"));
+        try (ZipFile zip = new ZipFile(input.toFile());) {
+            Enumeration<? extends ZipEntry> entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                ZipEntry entry = entries.nextElement();
+                String entryName = entry.getName();
+                Path path = dir.resolve(entryName.substring(entryName.indexOf('/') + 1));
+                try {
+                    if (entry.isDirectory()) {
+                        Files.createDirectories(path);
+                    } else {
+                        Files.createDirectories(path.getParent());
+                        Files.copy(zip.getInputStream(entry), path);
+                    }
+                } catch (Exception e) {
+                    // ignore
+                }
+            }
+        } catch (IOException e) {
+            ERROR(TRANSLATION("veiljshield.compiler-updater.error5"), e);
+        }
+        INFO(TRANSLATION("veiljshield.compiler-updater.decompress-complete"));
+    }
+
+}

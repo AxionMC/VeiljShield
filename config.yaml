@@ -1,0 +1,59 @@
+input: test/input/obf-test-1.0-SNAPSHOT.jar
+output: test/output/obf-test-1.0-SNAPSHOT.jar
+dictionary: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
+minimum_generated_name_length: 1
+creation_date: 2024.2.5 12:00:00
+input_mappings_file: mappings.txt
+targets:
+- x86_64-windows
+- x86_64-linux-gnu
+- aarch64-macos
+libraries:
+- C:\Program Files\Eclipse Adoptium\jdk-8.0.412.8-hotspot\jre\lib\rt.jar
+- C:\Program Files\Eclipse Adoptium\jdk-8.0.412.8-hotspot\jre\lib\jce.jar
+filters:
+- -org.example.**
+native_obfuscation:
+  loader_package: tech/yanyin/runtime/?????
+  print_instructions: false
+  hidden_stack_trace: true
+  null_safety: false
+  verification:
+    verification_enable: false
+    use_internal_user_interface: true
+    verification_server: https://skidonion.tech/
+    verification_software_id: '-1'
+    verification_user_id: '-1'
+    verification_token: ''
+    verification_keep_alive: true
+  filters:
+  - +org.example.**
+  - -org.example.** void main(java.lang.String[])
+string_encryption: {
+  }
+renamer:
+  print_mappings: true
+  print_mappings_file: mappings.txt
+  prefix_name: ''
+  repackage: false
+  repackage_name: tech/yanyin/runtime/???
+  adapt_resources:
+  - META-INF/MANIFEST.MF
+  mixin:
+    mixin_support: false
+    mixins_json: mixins.json
+    mixins_ref_json: mixins.ref.json
+member_shuffler: {
+  }
+debug_information_remover:
+  remove_signatures: true
+  remove_source_file: true
+  remove_inner_class: true
+  remove_line_number: true
+  remove_local_variable: true
+  remove_kotlin_reference: true
+control_flow_obfuscation: {
+  }
+invoke_wrapper_obfuscation:
+  package_mode: ''
+  inject_to_other_class: true

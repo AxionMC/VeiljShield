@@ -1,0 +1,45 @@
+plugins {
+    id 'base'
+}
+
+allprojects {
+    group = 'tech.yanyin'
+}
+
+subprojects {
+    plugins.withId('java') {
+        java {
+            toolchain { languageVersion = JavaLanguageVersion.of(17) }
+            sourceCompatibility = JavaVersion.VERSION_17
+            targetCompatibility = JavaVersion.VERSION_17
+        }
+        tasks.withType(JavaCompile).configureEach {
+            options.release.set(17)
+            options.encoding = 'UTF-8'
+        }
+        tasks.withType(Test).configureEach {
+            javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+        }
+        tasks.withType(JavaExec).configureEach {
+            javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+        }
+    }
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'org.ow2.asm') details.useVersion('9.11.1')
+        }
+    }
+}
+
+tasks.register('distribution', Sync) {
+    group = 'distribution'
+    description = 'Packages the single JDK 17 obfuscator with its embedded engines and configuration.'
+    dependsOn ':veiljshield-obfuscator:jar'
+    into layout.buildDirectory.dir('distribution/VeilJShield')
+    from({ project(':veiljshield-obfuscator').tasks.named('jar').get().archiveFile.get().asFile })
+    from('config') { into 'config' }
+    from('assets') { into 'assets' }
+    from('README.md', 'THIRD_PARTY.md')
+}
+
+tasks.named('assemble') { dependsOn tasks.named('distribution') }

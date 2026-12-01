@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">VeilJ Shield — 玄枢盾</title>
+<desc id="desc">Original shield emblem: a cyan faceted V and a diamond pivot inside a dark navy shield. Designed for YanYin.</desc>
+<defs>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#71F5E5"/><stop offset="1" stop-color="#318CD8"/></linearGradient>
+  <linearGradient id="facet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#85FFE8"/><stop offset="1" stop-color="#27BFE1"/></linearGradient>
+</defs>
+<path d="M256 28 L434 100 V234 C434 349 359 432 256 485 C153 432 78 349 78 234 V100 Z" fill="#0A1729" stroke="url(#edge)" stroke-width="12" stroke-linejoin="round"/>
+<path d="M256 58 L406 119 V233 C406 330 343 403 256 452 C169 403 106 330 106 233 V119 Z" fill="#10273F"/>
+<path d="M120 143 V232 C120 314 173 383 238 424" fill="none" stroke="#20445D" stroke-width="5" stroke-linecap="round"/>
+<path d="M392 143 V232 C392 314 339 383 274 424" fill="none" stroke="#20445D" stroke-width="5" stroke-linecap="round"/>
+<path d="M136 162 H205 L257 303 L228 372 Z" fill="#D5FFF7"/>
+<path d="M307 162 H376 L283 390 L256 411 L228 372 Z" fill="url(#facet)"/>
+<path d="M256 411 L228 372 L257 303 L283 390 Z" fill="#2698BC"/>
+<path d="M256 106 L285 135 L256 164 L227 135 Z" fill="#79F2DA"/>
+<path d="M256 106 L285 135 L256 135 Z" fill="#D5FFF7"/>
+</svg>
